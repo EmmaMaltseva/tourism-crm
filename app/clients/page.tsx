@@ -22,6 +22,7 @@ export default function ClientsPage() {
     passport: ''
   });
   const [editingClient, setEditingClient] = useState<Client | null>(null);
+  const [showForm, setShowForm] = useState(false); // Новое состояние для показа/скрытия формы
 
   // Загрузка клиентов
   const fetchClients = async () => {
@@ -54,6 +55,7 @@ export default function ClientsPage() {
 
       if (response.ok) {
         setFormData({ last_name: '', first_name: '', phone: '', email: '', passport: '' });
+        setShowForm(false); // Скрываем форму после успешного создания
         fetchClients();
         alert('Клиент успешно создан!');
       } else {
@@ -83,6 +85,7 @@ export default function ClientsPage() {
       if (response.ok) {
         setEditingClient(null);
         setFormData({ last_name: '', first_name: '', phone: '', email: '', passport: '' });
+        setShowForm(false); // Скрываем форму после успешного обновления
         fetchClients();
         alert('Клиент успешно обновлен!');
       } else {
@@ -127,94 +130,169 @@ export default function ClientsPage() {
       email: client.email,
       passport: client.passport
     });
+    setShowForm(true); // Показываем форму при редактировании
   };
 
   const cancelEdit = () => {
     setEditingClient(null);
     setFormData({ last_name: '', first_name: '', phone: '', email: '', passport: '' });
+    setShowForm(false); // Скрываем форму при отмене
+  };
+
+  // Открытие формы для создания нового клиента
+  const openCreateForm = () => {
+    setEditingClient(null);
+    setFormData({ last_name: '', first_name: '', phone: '', email: '', passport: '' });
+    setShowForm(true);
+  };
+
+  // Закрытие формы
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingClient(null);
+    setFormData({ last_name: '', first_name: '', phone: '', email: '', passport: '' });
   };
 
   return (
-    <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
-      <h1>Управление клиентами</h1>
+    <div style={{ padding: '0 20px', maxWidth: '1200px', margin: '0 auto' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
+        <h1>Управление клиентами</h1>
+        <button 
+          onClick={openCreateForm}
+          style={{ 
+            padding: '10px 20px', 
+            backgroundColor: 'rgb(0, 112, 243)', 
+            color: 'white', 
+            border: 'none', 
+            borderRadius: '6px',
+            cursor: 'pointer',
+            fontSize: '16px',
+            fontWeight: 'bold',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
+          }}
+        >
+          <span>+</span>
+          Добавить клиента
+        </button>
+      </div>
 
-      {/* Форма добавления/редактирования */}
-      <div style={{ marginBottom: '40px', padding: '20px', border: '1px solid #ddd', borderRadius: '5px' }}>
-        <h2>{editingClient ? 'Редактировать клиента' : 'Добавить нового клиента'}</h2>
-        <form onSubmit={editingClient ? updateClient : createClient} style={{ display: 'grid', gap: '10px', maxWidth: '400px' }}>
-          <input
-            type="text"
-            placeholder="Фамилия"
-            value={formData.last_name}
-            onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
-            required
-            style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
-          />
-          <input
-            type="text"
-            placeholder="Имя"
-            value={formData.first_name}
-            onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-            required
-            style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
-          />
-          <input
-            type="tel"
-            placeholder="Телефон"
-            value={formData.phone}
-            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-            required
-            style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
-          />
-          <input
-            type="email"
-            placeholder="Email"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
-          />
-          <input
-            type="text"
-            placeholder="Паспорт (10 цифр)"
-            value={formData.passport}
-            onChange={(e) => setFormData({ ...formData, passport: e.target.value })}
-            required
-            pattern="[0-9]{10}"
-            style={{ padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
-          />
-          <div style={{ display: 'flex', gap: '10px' }}>
+      {/* Форма добавления/редактирования (показывается только при showForm = true) */}
+      {showForm && (
+        <div style={{ 
+          marginBottom: '40px', 
+          padding: '20px', 
+          border: '1px solid #ddd', 
+          borderRadius: '5px',
+          backgroundColor: '#f8f9fa',
+          position: 'relative'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+            <h2 style={{ margin: 0 }}>
+              {editingClient ? 'Редактировать клиента' : 'Добавить нового клиента'}
+            </h2>
             <button 
-              type="submit"
+              onClick={closeForm}
               style={{ 
-                padding: '10px 20px', 
-                backgroundColor: '#0070f3', 
-                color: 'white', 
-                border: 'none', 
-                borderRadius: '4px',
-                cursor: 'pointer'
+                background: 'none',
+                border: 'none',
+                fontSize: '20px',
+                cursor: 'pointer',
+                color: '#666',
+                width: '30px',
+                height: '30px',
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: 'white'
               }}
+              onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#e9ecef'}
+              onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'white'}
             >
-              {editingClient ? 'Обновить' : 'Добавить'}
+              ×
             </button>
-            {editingClient && (
+          </div>
+          
+          <form onSubmit={editingClient ? updateClient : createClient} style={{ display: 'grid', gap: '10px', maxWidth: '400px' }}>
+            <input
+              type="text"
+              placeholder="Фамилия"
+              value={formData.last_name}
+              onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
+              required
+              style={{ padding: '10px', border: '1px solid #ccc', borderRadius: '4px', fontSize: '16px' }}
+            />
+            <input
+              type="text"
+              placeholder="Имя"
+              value={formData.first_name}
+              onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
+              required
+              style={{ padding: '10px', border: '1px solid #ccc', borderRadius: '4px', fontSize: '16px' }}
+            />
+            <input
+              type="tel"
+              placeholder="Телефон"
+              value={formData.phone}
+              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              required
+              style={{ padding: '10px', border: '1px solid #ccc', borderRadius: '4px', fontSize: '16px' }}
+            />
+            <input
+              type="email"
+              placeholder="Email"
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              style={{ padding: '10px', border: '1px solid #ccc', borderRadius: '4px', fontSize: '16px' }}
+            />
+            <input
+              type="text"
+              placeholder="Паспорт (10 цифр)"
+              value={formData.passport}
+              onChange={(e) => setFormData({ ...formData, passport: e.target.value })}
+              required
+              pattern="[0-9]{10}"
+              style={{ padding: '10px', border: '1px solid #ccc', borderRadius: '4px', fontSize: '16px' }}
+            />
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button 
+                type="submit"
+                style={{ 
+                  padding: '12px 24px', 
+                  backgroundColor: '#0070f3', 
+                  color: 'white', 
+                  border: 'none', 
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  fontSize: '16px',
+                  fontWeight: 'bold',
+                  flex: 1
+                }}
+              >
+                {editingClient ? 'Обновить' : 'Добавить'}
+              </button>
               <button 
                 type="button"
-                onClick={cancelEdit}
+                onClick={closeForm}
                 style={{ 
-                  padding: '10px 20px', 
+                  padding: '12px 24px', 
                   backgroundColor: '#6c757d', 
                   color: 'white', 
                   border: 'none', 
                   borderRadius: '4px',
-                  cursor: 'pointer'
+                  cursor: 'pointer',
+                  fontSize: '16px',
+                  fontWeight: 'bold'
                 }}
               >
                 Отмена
               </button>
-            )}
-          </div>
-        </form>
-      </div>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Список клиентов */}
       <div>
@@ -249,25 +327,27 @@ export default function ClientsPage() {
                         onClick={() => startEdit(client)}
                         style={{ 
                           marginRight: '8px', 
-                          padding: '6px 12px', 
+                          padding: '8px 16px', 
                           backgroundColor: '#28a745', 
                           color: 'white', 
                           border: 'none', 
-                          borderRadius: '3px',
-                          cursor: 'pointer'
+                          borderRadius: '4px',
+                          cursor: 'pointer',
+                          fontSize: '14px'
                         }}
                       >
-                        Редакт.
+                        Редактировать
                       </button>
                       <button 
                         onClick={() => deleteClient(client.id)}
                         style={{ 
-                          padding: '6px 12px', 
+                          padding: '8px 16px', 
                           backgroundColor: '#dc3545', 
                           color: 'white', 
                           border: 'none', 
-                          borderRadius: '3px',
-                          cursor: 'pointer'
+                          borderRadius: '4px',
+                          cursor: 'pointer',
+                          fontSize: '14px'
                         }}
                       >
                         Удалить
@@ -280,7 +360,31 @@ export default function ClientsPage() {
           </div>
         )}
         {clients.length === 0 && !loading && (
-          <p style={{ textAlign: 'center', color: '#666', marginTop: '20px' }}>Клиентов пока нет</p>
+          <div style={{ 
+            textAlign: 'center', 
+            color: '#666', 
+            marginTop: '40px',
+            padding: '40px',
+            backgroundColor: '#f8f9fa',
+            borderRadius: '8px'
+          }}>
+            <p style={{ fontSize: '18px', marginBottom: '20px' }}>Клиентов пока нет</p>
+            <button 
+              onClick={openCreateForm}
+              style={{ 
+                padding: '12px 24px', 
+                backgroundColor: '#0070f3', 
+                color: 'white', 
+                border: 'none', 
+                borderRadius: '6px',
+                cursor: 'pointer',
+                fontSize: '16px',
+                fontWeight: 'bold'
+              }}
+            >
+              ➕ Добавить первого клиента
+            </button>
+          </div>
         )}
       </div>
     </div>

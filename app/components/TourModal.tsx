@@ -290,32 +290,6 @@ export default function TourModal({ tour, isOpen, onClose }: TourModalProps) {
             )}
           </div>
         </div>
-
-        {/* Кнопка бронирования */}
-        <div style={{ 
-          marginTop: '30px', 
-          textAlign: 'center',
-          paddingTop: '20px',
-          borderTop: '1px solid #e9ecef'
-        }}>
-          <button
-            style={{
-              padding: '15px 40px',
-              backgroundColor: '#28a745',
-              color: 'white',
-              border: 'none',
-              borderRadius: '8px',
-              fontSize: '18px',
-              fontWeight: 'bold',
-              cursor: 'pointer',
-              transition: 'background-color 0.3s ease'
-            }}
-            onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#218838'}
-            onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#28a745'}
-          >
-            🎯 Забронировать тур
-          </button>
-        </div>
       </div>
     </div>
   );
