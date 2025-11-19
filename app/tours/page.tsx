@@ -219,6 +219,7 @@ export default function ToursPage() {
 
   // Рендер рейтинга звездами
   const renderStars = (rating: number = 0) => {
+    const safeRating = rating || 0;
     return (
       <div style={{ display: 'flex', gap: '1px' }}>
         {[1, 2, 3, 4, 5].map((star) => (
@@ -226,7 +227,7 @@ export default function ToursPage() {
             key={star}
             style={{
               fontSize: '14px',
-              color: star <= rating ? '#ffc107' : '#e4e5e9'
+              color: star <= safeRating ? '#ffc107' : '#e4e5e9'
             }}
           >
             ★

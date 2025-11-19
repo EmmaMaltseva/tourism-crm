@@ -62,7 +62,27 @@ export default function TourModal({ tour, isOpen, onClose }: TourModalProps) {
     return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   };
 
-  const renderStars = (rating: number = 0) => {
+  // Полностью переписанная функция с защитой
+  const renderStars = (rating: any) => {
+    // Преобразуем rating в число с защитой от всех случаев
+    let numericRating: number;
+    
+    if (typeof rating === 'number') {
+      numericRating = rating;
+    } else if (typeof rating === 'string') {
+      numericRating = parseFloat(rating);
+    } else {
+      numericRating = 0;
+    }
+    
+    // Проверяем, что получилось валидное число
+    if (isNaN(numericRating)) {
+      numericRating = 0;
+    }
+    
+    // Ограничиваем диапазон 0-5
+    numericRating = Math.max(0, Math.min(5, numericRating));
+
     return (
       <div style={{ display: 'flex', gap: '2px' }}>
         {[1, 2, 3, 4, 5].map((star) => (
@@ -70,14 +90,14 @@ export default function TourModal({ tour, isOpen, onClose }: TourModalProps) {
             key={star}
             style={{
               fontSize: '20px',
-              color: star <= rating ? '#ffc107' : '#e4e5e9'
+              color: star <= numericRating ? '#ffc107' : '#e4e5e9'
             }}
           >
             ★
           </span>
         ))}
         <span style={{ marginLeft: '8px', color: '#666', fontSize: '14px' }}>
-          {rating.toFixed(1)}
+          {numericRating.toFixed(1)}
         </span>
       </div>
     );
@@ -143,7 +163,7 @@ export default function TourModal({ tour, isOpen, onClose }: TourModalProps) {
           }}>
             {tour.country}, {tour.city}
           </h2>
-          {tour.rating && renderStars(tour.rating)}
+          {renderStars(tour.rating)}
         </div>
 
         {/* Галерея изображений */}
