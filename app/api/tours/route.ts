@@ -8,7 +8,6 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
     
-    // Если есть ID - возвращаем один тур
     if (id) {
       const result = await query('SELECT * FROM tours WHERE id = $1', [id]);
       if (result.rows.length === 0) {
@@ -17,7 +16,6 @@ export async function GET(request: Request) {
       return NextResponse.json(result.rows[0]);
     }
     
-    // Если нет ID - возвращаем все туры
     const result = await query('SELECT * FROM tours ORDER BY start_date DESC');
     return NextResponse.json(result.rows);
   } catch (error: any) {
@@ -28,7 +26,19 @@ export async function GET(request: Request) {
 // POST - создать новый тур
 export async function POST(request: Request) {
   try {
-    const { country, city, start_date, end_date, price } = await request.json();
+    const { 
+      country, 
+      city, 
+      start_date, 
+      end_date, 
+      price,
+      description,
+      attractions,
+      images,
+      duration_days,
+      included_services,
+      rating
+    } = await request.json();
     
     // Валидация дат
     const startDate = new Date(start_date);
@@ -39,8 +49,23 @@ export async function POST(request: Request) {
     }
     
     const result = await query(
-      'INSERT INTO tours (country, city, start_date, end_date, price) VALUES ($1, $2, $3, $4, $5) RETURNING *',
-      [country, city, start_date, end_date, price]
+      `INSERT INTO tours 
+       (country, city, start_date, end_date, price, description, attractions, images, duration_days, included_services, rating) 
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) 
+       RETURNING *`,
+      [
+        country, 
+        city, 
+        start_date, 
+        end_date, 
+        price,
+        description,
+        attractions || [],
+        images || [],
+        duration_days,
+        included_services || [],
+        rating || 0.0
+      ]
     );
     
     return NextResponse.json(result.rows[0], { status: 201 });
@@ -59,7 +84,19 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'ID тура обязателен' }, { status: 400 });
     }
     
-    const { country, city, start_date, end_date, price } = await request.json();
+    const { 
+      country, 
+      city, 
+      start_date, 
+      end_date, 
+      price,
+      description,
+      attractions,
+      images,
+      duration_days,
+      included_services,
+      rating
+    } = await request.json();
     
     // Валидация дат
     const startDate = new Date(start_date);
@@ -70,8 +107,16 @@ export async function PUT(request: Request) {
     }
     
     const result = await query(
-      'UPDATE tours SET country = $1, city = $2, start_date = $3, end_date = $4, price = $5 WHERE id = $6 RETURNING *',
-      [country, city, start_date, end_date, price, id]
+      `UPDATE tours SET 
+        country = $1, city = $2, start_date = $3, end_date = $4, price = $5,
+        description = $6, attractions = $7, images = $8, duration_days = $9,
+        included_services = $10, rating = $11
+       WHERE id = $12 RETURNING *`,
+      [
+        country, city, start_date, end_date, price,
+        description, attractions || [], images || [], duration_days,
+        included_services || [], rating || 0.0, id
+      ]
     );
     
     if (result.rows.length === 0) {
